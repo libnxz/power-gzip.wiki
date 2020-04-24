@@ -1,12 +1,9 @@
 ## Enable nx-gzip on Power9 machine
 
-nx-gzip feature depends on firmware(skiboot) and kernel.
-1. skiboot:
-The skiboot should contain [this patch](https://github.com/open-power/skiboot/commit/ad8cdd0f83bf55e9717326afb7af6eeedb33e031)
-(This patch is currently on upstream skiboot master branch).
-2. Kernel:
-nx-gzip kernel patch is not upstream yet. It has been merged in the
-[powerpc/next branch](https://git.kernel.org/pub/scm/linux/kernel/git/powerpc/linux.git/log/?h=next).
+The NX GZIP is enabled by the kernel.  But the Linux's patches are not upstream
+yet.  It has been merged to the
+[powerpc/next branch](https://git.kernel.org/pub/scm/linux/kernel/git/powerpc/linux.git/log/?h=next)
+and will be soon merged to Torvalds' repository.
 
 There are patches for different kernel versions:
 * 5.6: https://github.com/hmyneni/linux/tree/5.6-nx-gzip
@@ -30,6 +27,20 @@ In case of issues to access `/dev/crypto/nx-gzip`, it's suggested to:
 KERNEL=="nx-gzip", GROUP="nx-gzip", MODE="0660"
 ```
 3. Add your user to group `nx-gzip`.
+
+
+### Module nx_compress_powernv
+
+If the driver `nx_compress_powernv` was built as a module guarantee it's
+loaded via `lsmod` before running your application.
+
+In order to guarantee the OS will always load it, create the file
+`/etc/modules-load.d/nx-gzip.conf` with the following contents:
+
+```
+# Load the NX GZIP module.
+nx_compress_powernv
+```
 
 
 ### Clearing the guard bit (advanced steps)
